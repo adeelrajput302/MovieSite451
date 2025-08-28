@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Add Movie - MovieSite Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+
+    <!-- Header -->
+    <header class="bg-blue-600 text-white p-4">
+        <nav class="flex justify-between items-center max-w-6xl mx-auto">
+            <h1 class="text-2xl font-bold">MovieSite Admin</h1>
+            <ul class="flex space-x-4">
+                <li><a href="AddMovie.html" class="hover:underline">Add Movie</a></li>
+                <li><a href="ManageMovies.html" class="hover:underline">Manage Movies</a></li>
+                <li><a href="ManageAds.html" class="hover:underline">Manage Ads</a></li>
+                <li><a href="RedirectLinks.html" class="hover:underline">Redirects</a></li>
+                <li><a href="CategoryManager.html" class="hover:underline">Categories</a></li>
+                <li><a href="GenreManager.html" class="hover:underline">Genres</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Form -->
+    <main class="max-w-6xl mx-auto p-4">
+        <h2 class="text-2xl font-semibold mb-4">Add Movie</h2>
+        <form id="add-movie-form" enctype="multipart/form-data" class="bg-white p-4 rounded shadow">
+
+            <!-- Input Fields -->
+            <div class="mb-4">
+                <label class="block text-sm font-medium">Title</label>
+                <input type="text" id="title" required class="w-full p-2 border rounded">
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-sm font-medium">Description</label>
+                <textarea id="description" required class="w-full p-2 border rounded"></textarea>
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-sm font-medium">Year</label>
+                <input type="number" id="year" required class="w-full p-2 border rounded">
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-sm font-medium">IMDb Rating</label>
+                <input type="number" step="0.1" id="imdbRating" required class="w-full p-2 border rounded">
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-sm font-medium">Download Link</label>
+                <input type="text" id="downloadLink" required class="w-full p-2 border rounded">
+            </div>
+
+            <!-- Category Dropdown -->
+            <div class="mb-4">
+                <label class="block text-sm font-medium">Category</label>
+                <select id="categoryId" required class="w-full p-2 border rounded">
+                    <option value="">Loading...</option>
+                </select>
+            </div>
+
+            <!-- Genre Dropdown -->
+            <div class="mb-4">
+                <label class="block text-sm font-medium">Genre</label>
+                <select id="genreId" required class="w-full p-2 border rounded">
+                    <option value="">Loading...</option>
+                </select>
+            </div>
+
+            <!-- File Uploads -->
+            <div class="mb-4">
+                <label class="block text-sm font-medium">Poster</label>
+                <input type="file" id="poster" accept="image/*" required class="w-full p-2">
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-sm font-medium">Trailer</label>
+                <input type="file" id="trailer" accept="video/*" required class="w-full p-2">
+            </div>
+
+            <!-- Submit -->
+            <button type="submit" class="bg-blue-600 text-white p-2 rounded hover:bg-blue-700">Add Movie</button>
+        </form>
+    </main>
+
+    <!-- Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const categorySelect = document.getElementById('categoryId');
+            const genreSelect = document.getElementById('genreId');
+
+            // Load Categories
+            try {
+                const catResponse = await fetch('https://localhost:5001/api/categories');
+                if (!catResponse.ok) throw new Error('Category API Error');
+                const categories = await catResponse.json();
+                categorySelect.innerHTML = categories.map(cat => `<option value="${cat.id}">${cat.name}</option>`).join('');
+            } catch (err) {
+                console.error('Failed to load categories:', err);
+                categorySelect.innerHTML = `<option value="">Failed to load categories</option>`;
+            }
+
+            // Load Genres
+            try {
+                const genreResponse = await fetch('https://localhost:5001/api/genres');
+                if (!genreResponse.ok) throw new Error('Genre API Error');
+                const genres = await genreResponse.json();
+                genreSelect.innerHTML = genres.map(genre => `<option value="${genre.id}">${genre.name}</option>`).join('');
+            } catch (err) {
+                console.error('Failed to load genres:', err);
+                genreSelect.innerHTML = `<option value="">Failed to load genres</option>`;
+            }
+
+            // Form submission
+            document.getElementById('add-movie-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const formData = new FormData();
+                formData.append('title', document.getElementById('title').value);
+                formData.append('description', document.getElementById('description').value);
+                formData.append('year', document.getElementById('year').value);
+                formData.append('imdbRating', document.getElementById('imdbRating').value);
+                formData.append('downloadLink', document.getElementById('downloadLink').value);
+                formData.append('categoryId', document.getElementById('categoryId').value);
+                formData.append('genreId', document.getElementById('genreId').value);
+                formData.append('poster', document.getElementById('poster').files[0]);
+                formData.append('trailer', document.getElementById('trailer').files[0]);
+
+                try {
+                    const response = await fetch('https://localhost:5001/api/movies', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    if (!response.ok) throw new Error('Failed to add movie');
+                    alert('Movie added successfully!');
+                    document.getElementById('add-movie-form').reset();
+                } catch (error) {
+                    console.error('Error adding movie:', error);
+                    alert('Error adding movie');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
